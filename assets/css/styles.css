@@ -2071,6 +2071,36 @@ button, input, select, textarea {
   padding: 2.5rem;
 }
 
+/* Field Photography Gallery */
+.field-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 1.5rem auto 0;
+}
+
+.field-gallery-item {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid var(--color-border-light);
+  box-shadow: var(--shadow-sm);
+  background: var(--color-navy-dark);
+}
+
+.field-gallery-item img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform var(--transition-normal);
+}
+
+.field-gallery-item:hover img {
+  transform: scale(1.03);
+}
+
 /* --------------------------------------------------------------------------
    20. Responsive Media Queries
    -------------------------------------------------------------------------- */
@@ -2121,7 +2151,8 @@ button, input, select, textarea {
   .metrics-strip {
     grid-template-columns: repeat(2, 1fr);
   }
-  .pillar-cards {
+  .pillar-cards,
+  .field-gallery {
     grid-template-columns: 1fr;
   }
   .services-grid,
