@@ -7,8 +7,8 @@
 header('Content-Type: application/json; charset=utf-8');
 
 // Configuración de destino
-$destinatario = 'info@edpadvisory.com'; // Cambiar por el correo donde desees recibir las reservas
-$asunto = 'Nueva Solicitud de Reunión Estratégica - EDP Advisory';
+$destinatario = 'admin@edp-advisory.com'; // Cambiar por el correo donde desees recibir las reservas
+$asunto = 'Nueva Solicitud de Reunión Estratégica - EDP-Advisory';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

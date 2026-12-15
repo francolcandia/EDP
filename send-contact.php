@@ -6,8 +6,8 @@
 
 header('Content-Type: application/json; charset=utf-8');
 
-$destinatario = 'info@edpadvisory.com';
-$asunto = 'Nueva Consulta de Contacto Web - EDP Advisory';
+$destinatario = 'admin@edp-advisory.com';
+$asunto = 'Nueva Consulta de Contacto Web - EDP-Advisory';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

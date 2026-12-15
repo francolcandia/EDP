@@ -441,11 +441,83 @@ function initFaqAccordion() {
    7. Form Feedback & Notifications
    -------------------------------------------------------------------------- */
 function initForms() {
-  const contactForm = document.getElementById('generalContactForm');
+  const staticContactForm = document.getElementById('contactForm');
+  const legacyContactForm = document.getElementById('generalContactForm');
   const newsletterForms = document.querySelectorAll('.js-newsletter-form');
 
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+  function buildGmailComposeUrl(to, subject, body) {
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function buildMailtoUrl(to, subject, body) {
+    return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  if (staticContactForm) {
+    staticContactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(staticContactForm);
+      if ((formData.get('_gotcha') || '').toString().trim() !== '') return;
+
+      const nombre = (formData.get('nombre') || '').toString().trim();
+      const empresa = (formData.get('empresa') || '').toString().trim();
+      const cargo = (formData.get('cargo') || '').toString().trim();
+      const email = (formData.get('email') || '').toString().trim();
+      const telefono = (formData.get('telefono') || '').toString().trim();
+      const tipoConsulta = (formData.get('tipo_consulta') || 'Consulta general').toString().trim();
+      const mensaje = (formData.get('mensaje') || '').toString().trim();
+
+      const recipient = 'admin@edp-advisory.com';
+      const subject = `Consulta Web EDP-Advisory – ${tipoConsulta}${empresa ? ` (${empresa})` : ''}`;
+      const bodyLines = [
+        'Hola equipo de EDP-Advisory,',
+        '',
+        'Les comparto los datos de mi consulta:',
+        '',
+        `Nombre y Apellido: ${nombre}`,
+        `Empresa / Organización: ${empresa}`,
+        cargo ? `Cargo: ${cargo}` : null,
+        `Correo Electrónico: ${email}`,
+        telefono ? `Teléfono: ${telefono}` : null,
+        `Tipo de Consulta: ${tipoConsulta}`,
+        '',
+        'Mensaje:',
+        mensaje,
+        '',
+        'Saludos cordiales.'
+      ].filter(line => line !== null);
+
+      const bodyText = bodyLines.join('\n');
+      const gmailUrl = buildGmailComposeUrl(recipient, subject, bodyText);
+      const mailtoUrl = buildMailtoUrl(recipient, subject, bodyText);
+
+      const opened = window.open(gmailUrl, '_blank');
+      if (opened) {
+        opened.opener = null;
+      }
+
+      const feedback = document.getElementById('formFeedback');
+      if (feedback) {
+        feedback.style.display = 'block';
+        feedback.style.backgroundColor = '#f0f9ff';
+        feedback.style.border = '1px solid #bae6fd';
+        feedback.style.color = '#1D2F54';
+        feedback.innerHTML = `
+          Se abrió Gmail para enviar su consulta a <strong>${recipient}</strong>.
+          <div style="margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+            <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer" style="color: #CB9904; font-weight: 700; text-decoration: underline;">Abrir nuevamente en Gmail</a>
+            <span style="color: #94a3b8;">|</span>
+            <a href="${mailtoUrl}" style="color: #1D2F54; font-weight: 600; text-decoration: underline;">Usar otra app de correo</a>
+          </div>
+        `;
+      }
+
+      showToast('Abriendo Gmail para enviar la consulta a admin@edp-advisory.com.');
+    });
+  }
+
+  if (legacyContactForm) {
+    legacyContactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('contactName')?.value || '';
       const role = document.getElementById('contactRole')?.value || '';
@@ -455,25 +527,15 @@ function initForms() {
       const country = document.getElementById('contactCountry')?.value || '';
       const message = document.getElementById('contactMessage')?.value || '';
 
-      // Enviar datos al backend (si el hosting cuenta con soporte PHP como cPanel/Apache)
-      try {
-        fetch('send-contact.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            nombre: name,
-            cargo: role,
-            empresa: company,
-            email: email,
-            telefono: phone,
-            pais: country,
-            mensaje: message
-          })
-        }).catch(() => {});
-      } catch (err) {}
+      const subject = `Consulta Web EDP-Advisory${company ? ` – ${company}` : ''}`;
+      const body = `Hola equipo de EDP-Advisory,\n\nNombre: ${name}\nCargo: ${role}\nEmpresa: ${company}\nEmail: ${email}\nTeléfono: ${phone}\nPaís: ${country}\n\nMensaje:\n${message}\n\nSaludos cordiales.`;
+      const gmailUrl = buildGmailComposeUrl('admin@edp-advisory.com', subject, body);
+      const opened = window.open(gmailUrl, '_blank');
+      if (opened) {
+        opened.opener = null;
+      }
 
-      showToast('Su consulta ha sido enviada con éxito. Un socio senior de EDP se pondrá en contacto en menos de 24 horas.');
-      contactForm.reset();
+      showToast('Abriendo Gmail para contactar a EDP-Advisory (admin@edp-advisory.com).');
     });
   }
 
